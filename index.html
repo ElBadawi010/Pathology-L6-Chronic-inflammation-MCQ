@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI INSTRUCTIONS: FILL THIS ARRAY WITH 30 QUESTIONS
+    // Explanation MUST be in Egyptian Arabic + English Terms + [Page No]
+    // ==========================================
+    const quizTitle = "Chronic Inflammation & Granuloma"; 
+
+    const mcqQuestions = [
+        {
+            question: "A 53-year-old female presents with recurring right upper quadrant pain. Ultrasound shows gallstones. Histopathology of the gallbladder is most likely to show:",
+            options: ["Diffuse neutrophilic infiltration", "Fibrosis and mononuclear cell infiltration", "Caseating granulomas", "Abscess formation"],
+            correct: 1,
+            explanation: "الـ Chronic inflammation بتتميز بوجود Mononuclear cells زي الـ Lymphocytes والـ Macrophages ومعاها Fibrosis (tissue repair)، عكس الـ Acute اللي بيكون فيها Neutrophils. الحالة دي Chronic Cholecystitis نتيجة الحصوات. [Page: 4, 5]"
+        },
+        {
+            question: "Which of the following is the hallmark cell of chronic inflammation?",
+            options: ["Neutrophil", "Macrophage", "Eosinophil", "Mast cell"],
+            correct: 1,
+            explanation: "الـ Macrophage هي الـ Dominant cell في الـ Chronic inflammation لأنها بتفرز Cytokines و Growth factors وبتعمل Phagocytosis و Antigen presentation. [Page: 9]"
+        },
+        {
+            question: "In the context of macrophage activation, the M1 (Classical) pathway is primarily induced by:",
+            options: ["IL-4", "IL-13", "IFN-gamma", "IL-10"],
+            correct: 2,
+            explanation: "الـ Classical activation (M1) بيحصل بـ IFN-gamma وده بيخلي الـ Macrophage تطلع ROS و NO عشان تقتل الـ Microbes. أما الـ IL-4 و IL-13 دول بتوع الـ Alternative pathway (M2). [Page: 11]"
+        },
+        {
+            question: "Which cytokine is responsible for the 'Alternative' (M2) activation of macrophages?",
+            options: ["IFN-gamma", "IL-12", "IL-13", "TNF-alpha"],
+            correct: 2,
+            explanation: "الـ M2 pathway بيتحفز بـ IL-4 و IL-13، ودوره الأساسي هو الـ Tissue repair والـ Anti-inflammatory effects، عكس الـ M1 اللي بيكون Pro-inflammatory. [Page: 11]"
+        },
+        {
+            question: "A patient with a parasitic infection is likely to have an infiltration of which cell type in the chronic inflammatory infiltrate?",
+            options: ["Neutrophils", "Eosinophils", "Basophils", "Plasma cells"],
+            correct: 1,
+            explanation: "الـ Eosinophils بتزيد جداً في حالات الـ Parasitic infections والـ Allergic reactions، وده بيبقى Mediated بـ IgE. [Page: 13]"
+        },
+        {
+            question: "Which cell type is responsible for producing antibodies in chronic inflammation?",
+            options: ["T-Lymphocytes", "Macrophages", "Plasma cells", "Epithelioid cells"],
+            correct: 2,
+            explanation: "الـ Plasma cells بتيجي من الـ Activated B-lymphocytes ووظيفتها الأساسية إنها تصنع وتفرز الـ Antibodies ضد الـ Persistent antigens. [Page: 12]"
+        },
+        {
+            question: "Granulomatous inflammation is a specific type of:",
+            options: ["Acute inflammation", "Chronic inflammation", "Serous inflammation", "Suppurative inflammation"],
+            correct: 1,
+            explanation: "الـ Granuloma هي نوع مميز جداً من الـ Chronic inflammation، بتتكون لما الجسم مش قادر يتخلص من الـ Offending agent فبيحوطة بـ Macrophages. [Page: 14]"
+        },
+        {
+            question: "What is the defining cell type of a Granuloma?",
+            options: ["Giant cell", "Epithelioid cell", "Lymphocyte", "Fibroblast"],
+            correct: 1,
+            explanation: "الـ Epithelioid cell هي أهم خلية، وهي عبارة عن Activated Macrophage شكلها اتغير وبقى شبه الـ Epithelial cell (Pink cytoplasm). [Page: 15]"
+        },
+        {
+            question: "Langhans Giant Cells are characterized by:",
+            options: ["Nuclei scattered haphazardly", "Nuclei arranged in a horseshoe pattern", "Central necrosis", "Being derived from T-cells"],
+            correct: 1,
+            explanation: "الـ Langhans Giant Cells أنويتها بتترتب في شكل حدوة حصان (Horseshoe) أو دايرة على الطرف، ودي مميزة لمرض الـ Tuberculosis (TB). [Page: 16]"
+        },
+        {
+            question: "Foreign body giant cells are typically seen in reaction to:",
+            options: ["Mycobacterium tuberculosis", "Treponema pallidum", "Surgical sutures", "Sarcoidosis"],
+            correct: 2,
+            explanation: "الـ Foreign body giant cells بتظهر مع الأجسام الغريبة الخاملة زي الخيوط الجراحية (Sutures) وبيكون الأنوية فيها متلخبطة (Haphazard). [Page: 16]"
+        },
+        {
+            question: "Which of the following is an example of an Infective Granuloma?",
+            options: ["Silicosis", "Sarcoidosis", "Leprosy", "Rheumatic fever"],
+            correct: 2,
+            explanation: "الـ Leprosy بيسببه بكتيريا (Mycobacterium leprae) فده يعتبر Infective، لكن الـ Silicosis (Toxic)، والـ Sarcoidosis (Unknown)، والـ Rheumatic fever (Allergic). [Page: 18]"
+        },
+        {
+            question: "The central zone of a TB granuloma typically shows:",
+            options: ["Liquefactive necrosis", "Coagulative necrosis", "Caseous necrosis", "Fibrinoid necrosis"],
+            correct: 2,
+            explanation: "الـ TB granuloma بتتميز بوجود Caseous necrosis في النص، اللي بيبقى شبه الجبنة (Cheesy appearance). [Page: 19]"
+        },
+        {
+            question: "In Sarcoidosis, the granulomas are characteristically:",
+            options: ["Caseating", "Non-caseating", "Suppurative", "Abscess-forming"],
+            correct: 1,
+            explanation: "الـ Sarcoidosis بيعمل Granulomas شبه الـ TB بس الفرق الجوهري إنها Non-caseating (مفيش Necrosis في النص). [Page: 19]"
+        },
+        {
+            question: "Which cytokine is crucial for the transformation of macrophages into epithelioid cells and giant cells?",
+            options: ["IL-10", "IFN-gamma", "IL-4", "TGF-beta"],
+            correct: 1,
+            explanation: "الـ IFN-gamma اللي بتفرزه الـ T-cells هو المحفز الرئيسي لتحول الـ Macrophages لـ Epithelioid cells و Giant cells في الـ Immune Granuloma. [Page: 22]"
+        },
+        {
+            question: "A collar of which cells typically surrounds the epithelioid cells in a granuloma?",
+            options: ["Neutrophils", "Lymphocytes", "Basophils", "Red blood cells"],
+            correct: 1,
+            explanation: "الـ Granuloma بتتحاوط بـ Collar من الـ Mononuclear leukocytes، وبالتحديد الـ Lymphocytes (T-cells) وأحياناً Plasma cells. [Page: 15]"
+        },
+        {
+            question: "Silicosis is an example of a granuloma caused by:",
+            options: ["Bacteria", "Virus", "Toxic agent", "Autoimmune disease"],
+            correct: 2,
+            explanation: "الـ Silicosis بيحصل بسبب استنشاق غبار السيليكا وده يعتبر Toxic agent (Inorganic dust)، وبيعمل Granuloma في الرئة. [Page: 8, 23]"
+        },
+        {
+            question: "Which of the following is a systemic effect of chronic inflammation?",
+            options: ["Hypothermia", "Leucopenia", "Amyloidosis", "Decreased acute phase proteins"],
+            correct: 2,
+            explanation: "من الـ Systemic effects للـ Chronic inflammation إنه مع الوقت ممكن يسبب Secondary Amyloidosis بسبب زيادة بروتينات معينة، وبردو بيعمل Fever و Leucocytosis مش Leucopenia. [Page: 23]"
+        },
+        {
+            question: "Rheumatic fever nodules (Aschoff bodies) are considered:",
+            options: ["Infective granulomas", "Allergic granulomas", "Foreign body granulomas", "Granulomas of unknown cause"],
+            correct: 1,
+            explanation: "الـ Rheumatic fever بتعتبر Allergic granuloma (Immune mediated) كرد فعل لمكونات الـ Streptococcus، مش الـ Bacteria نفسها موجودة في الـ Lesion. [Page: 23]"
+        },
+        {
+            question: "The outcome of chronic inflammation often involves:",
+            options: ["Complete resolution without scarring", "Fibrosis and scarring", "Rapid tissue regeneration only", "Formation of abscesses"],
+            correct: 1,
+            explanation: "للأسف الـ Chronic inflammation غالباً بتنتهي بـ Fibrosis و Scarring بسبب الـ Tissue destruction المستمر ومحاولات الـ Repair. [Page: 26]"
+        },
+        {
+            question: "Which cell interaction is key to the formation of an Immune Granuloma?",
+            options: ["Neutrophil-Macrophage", "Macrophage-T Lymphocyte", "Mast cell-Eosinophil", "Platelet-Endothelial cell"],
+            correct: 1,
+            explanation: "الـ Immune Granuloma قايمة على التفاعل المتبادل بين الـ Macrophage والـ T-Lymphocyte. الـ Macrophage تقدم الـ Antigen والـ T-cell تفرز IFN-gamma. [Page: 21, 24]"
+        },
+        {
+            question: "A granuloma without a known cause is termed:",
+            options: ["Idiopathic", "Iatrogenic", "Sarcoidosis-like", "Foreign body"],
+            correct: 2,
+            explanation: "الـ Sarcoidosis هو المثال الأشهر للـ Granuloma اللي سببها غير معروف (Unknown cause). [Page: 23]"
+        },
+        {
+            question: "In Tuberculosis, the presence of 'Caseation' implies:",
+            options: ["Rapid healing", "Tissue necrosis", "High vascularity", "Antibody deposition"],
+            correct: 1,
+            explanation: "الـ Caseation هو نوع من الـ Necrosis (موت الأنسجة) وبيكون ليه شكل مميز، وده علامة على الـ Tissue destruction في الـ TB. [Page: 19]"
+        },
+        {
+            question: "Which statement is TRUE regarding M2 Macrophages?",
+            options: ["They are pro-inflammatory", "They secrete ROS and NO", "They promote angiogenesis and fibrosis", "They are induced by microbial products"],
+            correct: 2,
+            explanation: "الـ M2 Macrophages بتفرز Growth factors (زي TGF-beta) اللي بتشجع تكوين أوعية دموية جديدة (Angiogenesis) وتكوين ألياف (Fibrosis/Repair). [Page: 11]"
+        },
+        {
+            question: "Cat-scratch disease is an example of:",
+            options: ["Viral infection", "Bacterial granuloma", "Fungal infection", "Parasitic infestation"],
+            correct: 1,
+            explanation: "الـ Cat-scratch disease بتسببها بكتيريا (Bartonella henselae) وبتعمل Granulomatous inflammation، فهي Bacterial granuloma. [Page: 18]"
+        },
+        {
+            question: "The presence of plasma cells in a chronic inflammatory infiltrate suggests:",
+            options: ["Acute bacterial infection", "Viral infection", "Antibody-mediated immune reaction", "Allergic reaction to parasites"],
+            correct: 2,
+            explanation: "وجود الـ Plasma cells بكثرة معناه إن في Antibody production شغال، وده جزء من الـ Humoral immunity في الـ Chronic inflammation. [Page: 12]"
+        },
+        {
+            question: "Epithelioid cells are derived from:",
+            options: ["Blood monocytes", "Tissue fibroblasts", "Activated B-cells", "Endothelial cells"],
+            correct: 0,
+            explanation: "الـ Epithelioid cells أصلها Macrophages، والـ Macrophages أصلها Monocytes جاية من الدم. [Page: 15]"
+        },
+        {
+            question: "Syphilis typically produces a granulomatous lesion known as:",
+            options: ["Tubercle", "Gumma", "Nodule", "Abscess"],
+            correct: 1,
+            explanation: "الـ Gumma هي الـ Granuloma المميزة لمرض الزهري (Syphilis) وبتبقى موجودة في الـ Tertiary stage. [Page: 18]"
+        },
+        {
+            question: "Which of the following induces fever in chronic inflammation?",
+            options: ["IL-1 and TNF", "IL-10 and TGF-beta", "Histamine", "Bradykinin"],
+            correct: 0,
+            explanation: "الـ IL-1 والـ TNF هما الـ Major cytokines اللي بيشتغلوا على الـ Hypothalamus وبيسببوا ارتفاع درجة الحرارة (Fever). [Page: 23]"
+        },
+        {
+            question: "Chronic inflammation may arise from:",
+            options: ["Short exposure to mild irritants", "Prolonged exposure to toxic agents", "Rapidly cleared bacterial infections", "Minor trauma"],
+            correct: 1,
+            explanation: "من أسباب الـ Chronic inflammation التعرض المستمر لمواد سامة (Toxic agents) لفترات طويلة، سواء كانت خارجية (Silica) أو داخلية (Lipids). [Page: 8]"
+        },
+        {
+            question: "In the immune granuloma formation, T-cells secrete IL-2 to:",
+            options: ["Activate macrophages", "Activate other T-cells", "Kill bacteria directly", "Induce fibrosis"],
+            correct: 1,
+            explanation: "الـ IL-2 هو Autocrine growth factor، يعني الـ T-cell بتفرزه عشان تنشط نفسها وتنشط T-cells تانية تكتر عددها وتستمر في الاستجابة. [Page: 24]"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; // 45 seconds per question
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
